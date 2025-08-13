@@ -1,7 +1,7 @@
 package ma.youhad.aiagent.controllers;
 
 
-import org.springframework.ai.chat.client.ChatClient;
+import ma.youhad.aiagent.agents.AIAgent;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,17 +12,15 @@ import reactor.core.publisher.Flux;
 @RestController
 @CrossOrigin("*")
 public class AgentController {
-    private ChatClient chatClient;
+    private AIAgent agent;
 
-    public AgentController(ChatClient.Builder chatClient) {
-        this.chatClient = chatClient.build();
+    public AgentController(AIAgent agent) {
+        this.agent = agent;
     }
+
 
     @GetMapping(value = "/askAgent", produces = MediaType.TEXT_PLAIN_VALUE)
     public Flux<String> askAgent(@RequestParam(defaultValue = "Hello") String query) {
-        return chatClient.prompt()
-                .user(query)
-                .stream()
-                .content();
+        return agent.onQuery(query);
     }
 }
