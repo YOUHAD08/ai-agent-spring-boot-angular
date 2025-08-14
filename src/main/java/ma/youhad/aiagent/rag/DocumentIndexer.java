@@ -4,12 +4,14 @@ import org.springframework.ai.document.Document;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.transformer.splitter.TextSplitter;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.io.Resource;
 import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.stereotype.Component;
 import org.springframework.ai.reader.pdf.PagePdfDocumentReader;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.nio.file.Path;
@@ -23,12 +25,19 @@ public class DocumentIndexer {
     @Value("store.json")
     private String fileStore;
     // we use here a file instead of vector database like postgres
+    private SimpleVectorStore simpleVectorStore;
+    /*private EmbeddingModel embeddingModel;*/
 
-    @Bean
+    public DocumentIndexer(SimpleVectorStore simpleVectorStore) {
+        this.simpleVectorStore = simpleVectorStore;
+        /*this.embeddingModel = embeddingModel;*/
+    }
+
      // by default,  the embedding model of open AI  to do the embedding is injected
-    public SimpleVectorStore getVectorStore(EmbeddingModel embeddingModel){
+    /*public SimpleVectorStore getVectorStore(){
        //SimpleVectorStore store the vector in a specific file
         SimpleVectorStore simpleVectorStore = SimpleVectorStore.builder(embeddingModel).build();
+        // Create an empty vector store, ready to store vectors.
         Path path = Path.of("src","main","resources","store");
         File file = new File(path.toFile(), fileStore);
         if(!file.exists()){
@@ -51,5 +60,21 @@ public class DocumentIndexer {
             simpleVectorStore.load(file);
         }
         return simpleVectorStore;
+    }*/
+
+    public void loadFile(MultipartFile pdfFile){
+        Path path = Path.of("src","main","resources","store");
+        File file = new File(path.toFile(), fileStore);
+        if(file.exists()){
+            simpleVectorStore.load(file);
+        }
+        PagePdfDocumentReader pagePdfDocumentReader = new PagePdfDocumentReader(pdfFile.getResource());
+        List<Document> documents =pagePdfDocumentReader.get();
+        TextSplitter textSplitter = new TokenTextSplitter();
+        List<Document> chunks =textSplitter.apply(documents);
+        simpleVectorStore.add(chunks);
+        simpleVectorStore.save(file);
     }
+
+
 }
