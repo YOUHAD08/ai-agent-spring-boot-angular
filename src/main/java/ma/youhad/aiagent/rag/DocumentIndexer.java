@@ -1,5 +1,6 @@
 package ma.youhad.aiagent.rag;
 
+import jakarta.annotation.PostConstruct;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.transformer.splitter.TextSplitter;
@@ -62,11 +63,22 @@ public class DocumentIndexer {
         return simpleVectorStore;
     }*/
 
+    // ✅ Add this method to load the vector store at startup
+    // runs automatically after Spring creates the bean.
+    @PostConstruct
+    public void init() {
+        Path path = Path.of("src", "main", "resources", "store");
+        File file = new File(path.toFile(), fileStore);
+        if (file.exists()) {
+            simpleVectorStore.load(file); // Load existing vectors into memory
+        }
+    }
+
     public void loadFile(MultipartFile pdfFile){
         Path path = Path.of("src","main","resources","store");
         File file = new File(path.toFile(), fileStore);
         if(file.exists()){
-            simpleVectorStore.load(file);
+            this.simpleVectorStore.load(file);
         }
         PagePdfDocumentReader pagePdfDocumentReader = new PagePdfDocumentReader(pdfFile.getResource());
         List<Document> documents =pagePdfDocumentReader.get();

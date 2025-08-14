@@ -23,7 +23,7 @@ public class AIAgent {
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                 .defaultAdvisors(new SimpleLoggerAdvisor())
                 // insert the vector store
-                .defaultAdvisors(new QuestionAnswerAdvisor(simpleVectorStore))
+                //.defaultAdvisors(new QuestionAnswerAdvisor(simpleVectorStore))
                 .defaultTools(agentTools)
                 .build();
     }
