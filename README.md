@@ -75,4 +75,8 @@ It can:
 
 ## License
 
+<<<<<<< HEAD
 Open-source for educational and development purposes
+=======
+Open-source for educational and development purposes
+>>>>>>> 10dcf514ca6c9ee9b6f8b386a518d02bddac0e49
